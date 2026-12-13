@@ -1,0 +1,41 @@
+{
+  "summary": "PowerShell suspect : execution sur poste utilisateur sur PC-010 : aucun indicateur de compromission (pas de commande encodée, aucun IOC connu, aucune connexion suspecte). Probable faux positif.",
+  "events": [
+    {
+      "heure": "2026-11-24T09:30:12Z",
+      "source": "logs:PC-010",
+      "description": "Commande observée : powershell Get-Process (sans paramètre encodé)",
+      "preuve_ids": [
+        "log-0041"
+      ],
+      "technique": null,
+      "nature": "fait",
+      "confiance": 0.9
+    }
+  ],
+  "iocs": [],
+  "hypotheses": [
+    {
+      "texte": "Faux positif : usage normal de PowerShell",
+      "pour": [
+        "Commande simple",
+        "Aucun IOC contacté"
+      ],
+      "contre": [],
+      "confiance": 0.85
+    },
+    {
+      "texte": "Compromission discrète",
+      "pour": [],
+      "contre": [
+        "Aucun IOC",
+        "Aucune technique d'attaque confirmée"
+      ],
+      "confiance": 0.1
+    }
+  ],
+  "recommendations": [
+    "Clôturer l'alerte après relecture par l'analyste",
+    "Surveiller l'hôte pendant 24 h"
+  ]
+}

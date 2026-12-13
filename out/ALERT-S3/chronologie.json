@@ -1,0 +1,115 @@
+{
+  "summary": "Application Office lance un interpreteur de commandes sur PC-017 : 6 événements reconstitués, 3 IOC confirmés dans la base. L'hypothèse de compromission est la plus probable ; l'étendue (autres hôtes, données) reste à confirmer.",
+  "events": [
+    {
+      "heure": "2026-11-24T08:39:50Z",
+      "source": "logs:PC-017",
+      "description": "Mail de invoice@evil-billing.example (domaine IOC) avec pièce jointe .docm",
+      "preuve_ids": [
+        "log-0027",
+        "ioc:evil-billing.example",
+        "attack:T1566.001"
+      ],
+      "technique": "T1566.001",
+      "nature": "fait",
+      "confiance": 0.95
+    },
+    {
+      "heure": "2026-11-24T08:41:20Z",
+      "source": "logs:PC-017",
+      "description": "Ouverture de la pièce jointe .docm dans Word",
+      "preuve_ids": [
+        "log-0028",
+        "attack:T1204.002"
+      ],
+      "technique": "T1204.002",
+      "nature": "fait",
+      "confiance": 0.9
+    },
+    {
+      "heure": "2026-11-24T08:41:45Z",
+      "source": "logs:PC-017",
+      "description": "Word lance cmd.exe qui télécharge un exécutable via certutil",
+      "preuve_ids": [
+        "log-0029",
+        "attack:T1059.003"
+      ],
+      "technique": "T1059.003",
+      "nature": "fait",
+      "confiance": 0.95
+    },
+    {
+      "heure": "2026-11-24T08:41:45Z",
+      "source": "logs:PC-017",
+      "description": "Téléchargement d'un fichier distant avec certutil -urlcache",
+      "preuve_ids": [
+        "log-0029",
+        "attack:T1105"
+      ],
+      "technique": "T1105",
+      "nature": "fait",
+      "confiance": 0.9
+    },
+    {
+      "heure": "2026-11-24T08:41:50Z",
+      "source": "logs:PC-017",
+      "description": "certutil.exe se connecte à 198.51.100.77:80 (IOC connu : malware-hosting)",
+      "preuve_ids": [
+        "log-0030",
+        "ioc:198.51.100.77",
+        "attack:T1105"
+      ],
+      "technique": "T1105",
+      "nature": "fait",
+      "confiance": 0.95
+    },
+    {
+      "heure": "2026-11-24T08:42:05Z",
+      "source": "logs:PC-017",
+      "description": "Exécution de p.exe dont le hash est un IOC (dropper)",
+      "preuve_ids": [
+        "log-0031",
+        "ioc:4b80e020933a3be157dbf8c769afc80fb913e45a53549d29078fd2730f1ba286"
+      ],
+      "technique": null,
+      "nature": "fait",
+      "confiance": 0.95
+    }
+  ],
+  "iocs": [
+    "198.51.100.77",
+    "4b80e020933a3be157dbf8c769afc80fb913e45a53549d29078fd2730f1ba286",
+    "evil-billing.example"
+  ],
+  "hypotheses": [
+    {
+      "texte": "Phishing réussi : macro, téléchargement et exécution d'un dropper",
+      "pour": [
+        "Mail de invoice@evil-billing.example (domaine IOC) avec pièce jointe .docm",
+        "Ouverture de la pièce jointe .docm dans Word",
+        "Word lance cmd.exe qui télécharge un exécutable via certutil"
+      ],
+      "contre": [
+        "Aucune preuve de mouvement latéral ou d'exfiltration dans la fenêtre analysée"
+      ],
+      "confiance": 0.85
+    },
+    {
+      "texte": "Ouverture bénigne sans charge malveillante",
+      "pour": [
+        "Aucune preuve d'exfiltration dans la fenêtre"
+      ],
+      "contre": [
+        "Mail de invoice@evil-billing.example (domaine IOC) avec pièce jointe .docm",
+        "Ouverture de la pièce jointe .docm dans Word"
+      ],
+      "confiance": 0.1
+    }
+  ],
+  "recommendations": [
+    "Valider l'action proposée (isolement ou blocage)",
+    "Réinitialiser les identifiants concernés",
+    "Étendre la recherche des IOC aux autres hôtes",
+    "Conserver les logs bruts de la fenêtre"
+  ]
+}

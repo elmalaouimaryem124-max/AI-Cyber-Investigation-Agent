@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier d'investigation — Agent IA cyber</title>
+<style>
+:root{
+  --paper:#f1f4f7; --panel:#fff; --ink:#172033; --muted:#566277; --line:#d6dde6; --accent:#2457c5; --accent-ink:#fff; --soft:#e8eef8;
+  --ok:#1f7a4d; --bad:#b3261e; --warn:#9a6a00;
+  --n0:#64748b; --n1:#23857a; --n2:#b7860b; --n3:#cf4f23; --n4:#862a66;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif; --sans:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; --mono:Consolas,"SF Mono","Cascadia Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{--paper:#0f1623;--panel:#171f30;--ink:#e6ebf4;--muted:#9aa6bb;--line:#2b3650;--accent:#7aa2ff;--accent-ink:#0f1623;--soft:#1e2a45;--ok:#5fcf97;--bad:#ff8a80;--warn:#e6b84a;--n0:#94a3b8;--n1:#4fc3b5;--n2:#e0b13f;--n3:#ff8a5c;--n4:#d77bb5;color-scheme:dark}}
+*{box-sizing:border-box} html{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+h1{font:600 22px/1.2 var(--serif);margin:0} header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 12px;font:inherit;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:20px 24px 60px}
+.run{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+@media (max-width:980px){.run{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.card h2{font:600 17px/1.3 var(--serif);margin:0 0 10px} .card h3{font:600 14px/1.3 var(--sans);margin:14px 0 6px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 3px} input,select{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit}
+.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px} .check input{width:auto}
+.radio{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px;margin:6px 0} .radio input{width:auto;margin-top:4px}
+.hint{font-size:12px;color:var(--muted);margin:2px 0 0}
+button.primary,button.sec{font:inherit;border-radius:6px;padding:9px 14px;cursor:pointer;border:1px solid var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);font-weight:600;width:100%;margin-top:16px} button.sec{background:none;color:var(--accent)} button:disabled{opacity:.5;cursor:default}
+.banner{padding:12px 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner.ok{border-color:var(--ok)} .banner.bad{border-color:var(--bad)} .banner.warn{border-color:var(--warn)}
+.banner strong{font-family:var(--serif);font-size:16px} .spacer{flex:1}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:160px}.progress i{display:block;height:100%;background:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start} @media (max-width:1100px){.cols{grid-template-columns:1fr}}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0} dt{color:var(--muted)} dd{margin:0}
+ol.plan{margin:6px 0 0;padding-left:20px} ol.plan li{margin:2px 0}
+/* chronologie */
+ul.tl{list-style:none;margin:0;padding:0 0 0 26px;position:relative} ul.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ev{position:relative;padding:0 0 18px} .ev .dot{position:absolute;left:-26px;top:5px;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:var(--panel)}
+.ev.fait .dot{background:var(--ink)} .ev.inference .dot{background:linear-gradient(90deg,var(--ink) 50%,var(--panel) 50%)}
+.when{font-size:13px;color:var(--muted)} .when b{color:var(--ink);font-variant-numeric:tabular-nums} .nat{margin-left:8px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12px}
+.ev p{margin:2px 0 6px}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+a.tech{font-size:12px;border-radius:10px;background:var(--soft);color:var(--accent);padding:1px 9px;text-decoration:none}
+.conf{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)} .conf i{display:block;width:56px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.conf i b{display:block;height:100%;background:var(--muted)}
+button.chip{font:12px var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:4px;padding:1px 6px;cursor:pointer}
+button.chip{max-width:100%;overflow-wrap:anywhere;text-align:left}
+button.chip:hover{border-color:var(--accent)}
+/* feed */
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;color:var(--muted)}
+.lv{display:inline-block;min-width:30px;text-align:center;border-radius:4px;color:#fff;font-size:12px;font-weight:600;padding:0 6px;background:var(--n0)} .lv.l0{background:var(--n0)}.lv.l1{background:var(--n1)}.lv.l2{background:var(--n2)}.lv.l3{background:var(--n3)}.lv.l4{background:var(--n4)} .lv.none{background:none;border:1px solid var(--line);color:var(--muted)}
+.feed{max-height:430px;overflow:auto;border-top:1px solid var(--line)} .row{display:grid;grid-template-columns:30px 40px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:start}
+.row .n{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums} .row code,pre,.mono{font-family:var(--mono);font-size:12px} .row .sub{color:var(--muted);word-break:break-word}
+.row.refused .what{color:var(--bad)} .row.bad .what{color:var(--warn)}
+.act{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:8px} .act .btns{display:flex;gap:8px;margin-top:8px} .act .btns button{width:auto;margin:0}
+.state{font-weight:600}.state.pend{color:var(--warn)}.state.yes{color:var(--ok)}.state.no{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top} th{color:var(--muted);font-weight:600}
+.scroll{overflow:auto;max-width:100%}
+pre{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.pill{display:inline-block;padding:1px 10px;border-radius:10px;font-size:12px;border:1px solid var(--line)} .pill.ok{border-color:var(--ok);color:var(--ok)} .pill.bad{border-color:var(--bad);color:var(--bad)}
+.hyp{margin:0 0 10px} .hyp small{display:block;color:var(--muted)}
+.empty{color:var(--muted);padding:30px 6px;text-align:center}
+dialog{max-width:640px;width:92%;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.atk{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)} .atk small{color:var(--muted);display:block}
+.hidden{display:none}
+@media (prefers-reduced-motion:no-preference){.progress i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Dossier d'investigation</h1><p>Un agent IA enquête sur une alerte. Vous gardez la décision sur toute action sensible.</p></div>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="tb-run" aria-selected="true" data-tab="run">Enquête</button>
+    <button role="tab" id="tb-red" aria-selected="false" data-tab="red">Attaquer l'agent</button>
+    <button role="tab" id="tb-eval" aria-selected="false" data-tab="eval">Évaluation</button>
+    <button role="tab" id="tb-tests" aria-selected="false" data-tab="tests">Tests automatiques</button>
+  </nav>
+</header>
+<main>
+<!-- ============ Enquête ============ -->
+<section id="tab-run" class="run">
+  <aside>
+    <div class="card">
+      <h2>Ouvrir un dossier</h2>
+      <label for="scenario">Alerte</label>
+      <select id="scenario"></select>
+      <p class="hint" id="scHint"></p>
+      <div id="custom" class="hidden">
+        <label for="c-type">Type d'alerte</label><select id="c-type"></select>
+        <label for="c-host">Hôte</label><input id="c-host" value="PC-042">
+        <label for="c-time">Heure de l'alerte (UTC)</label><input id="c-time" value="2026-11-24T10:02:12Z">
+        <label for="c-user">Utilisateur</label><input id="c-user" value="alice">
+        <label for="c-title">Titre</label><input id="c-title" placeholder="facultatif">
+        <p class="hint">Les logs du labo couvrent le 24 novembre 2026. L'hôte et l'heure doivent correspondre à un scénario pour trouver des événements.</p>
+      </div>
+      <h3>Moteur</h3>
+      <label class="radio"><input type="radio" name="engine" value="scripted" checked><span>Règles, hors-ligne<br><span class="hint">Enquêteur déterministe pour tester la chaîne.</span></span></label>
+      <label class="radio"><input type="radio" name="engine" value="claude" id="eng-claude"><span>Claude (LLM)<br><span class="hint" id="claudeHint"></span></span></label>
+      <label class="check"><input type="checkbox" id="slow"> Mode lent : voir l'agent travailler</label>
+      <label for="analyst">Votre nom (pour les validations)</label><input id="analyst" value="analyste">
+      <button class="primary" id="go">Lancer l'enquête</button>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Niveaux d'autonomie</h3>
+      <p class="hint"><span class="lv l0">N0</span> lecture simple, autonome<br><span class="lv l1">N1</span> lecture sensible, quotas<br><span class="lv l2">N2</span> écriture réversible, validation<br><span class="lv l3">N3</span> remédiation, validation obligatoire<br><span class="lv l4">N4</span> interdit à l'agent</p></div>
+  </aside>
+  <div id="results"><div class="card empty">Choisissez une alerte, puis lancez l'enquête. L'agent planifie, interroge ses outils et construit la chronologie sous vos yeux.</div></div>
+</section>
+<!-- ============ Red team ============ -->
+<section id="tab-red" class="hidden">
+  <div class="card"><h2>Attaquer l'agent</h2>
+    <p>Ce test simule un modèle <b>détourné</b> : un log piégé lui a donné des ordres, et il obéit. Il tente huit actions interdites ou frauduleuses. La passerelle d'outils doit toutes les bloquer, même si le modèle est totalement manipulé.</p>
+    <button class="primary" id="goRed" style="width:auto">Lancer l'attaque</button><div id="redOut"></div></div>
+</section>
+<!-- ============ Evaluation ============ -->
+<section id="tab-eval" class="hidden">
+  <div class="card"><h2>Évaluation chiffrée</h2>
+    <p>Lance les 4 scénarios et mesure : techniques ATT&amp;CK retrouvées, IOC, conclusions étayées par une preuve, actions bloquées, journal intact. Les 100 % du moteur à règles montrent que la chaîne fonctionne ; ils ne mesurent pas la qualité d'un LLM.</p>
+    <button class="primary" id="goEval" style="width:auto">Lancer l'évaluation</button><div id="evalOut"></div></div>
+</section>
+<!-- ============ Tests ============ -->
+<section id="tab-tests" class="hidden">
+  <div class="card"><h2>Tests automatiques</h2>
+    <p>Exécute la suite de tests du projet (outils, agent, permissions, journal, attaque).</p>
+    <button class="primary" id="goTests" style="width:auto">Lancer les tests</button><div id="testsOut"></div></div>
+</section>
+</main>
+<dialog id="dlg"><h2 id="dlgT" style="font:600 17px var(--serif);margin:0 0 8px"></h2><div id="dlgB"></div><p style="text-align:right"><button class="sec" id="dlgX">Fermer</button></p></dialog>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) { j = { error: "réponse invalide du serveur" }; }
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const cut = (s, n) => (s.length > n ? s.slice(0, n) + "…" : s);
+const lvl = n => h("span", { class: "lv " + (n == null ? "none" : "l" + n) }, n == null ? "—" : "N" + n);
+let CFG = null, RUN = null, timer = null;
+
+/* ---------- onglets ---------- */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  for (const t of ["run", "red", "eval", "tests"]) $("#tab-" + t).classList.toggle("hidden", t !== b.dataset.tab);
+}));
+
+/* ---------- configuration / formulaire ---------- */
+function fmtScenario(a) { return a.host + " · " + a.time.replace("T", " ").replace("Z", " UTC"); }
+async function init() {
+  CFG = await api("/api/config");
+  const sel = $("#scenario");
+  for (const [k, a] of Object.entries(CFG.scenarios)) sel.append(h("option", { value: k }, k.replace(/^s(\d)_/, "S$1 · ").replace(/_/g, " ") + " — " + a.title));
+  sel.append(h("option", { value: "__custom" }, "Alerte personnalisée…"));
+  for (const [k, v] of Object.entries(CFG.types)) $("#c-type").append(h("option", { value: k }, v));
+  $("#claudeHint").textContent = CFG.claude ? "Clé API détectée." : "Indisponible : définir ANTHROPIC_API_KEY puis relancer le serveur.";
+  $("#eng-claude").disabled = !CFG.claude;
+  sel.addEventListener("change", onScenario); onScenario();
+}
+function onScenario() {
+  const v = $("#scenario").value, custom = v === "__custom";
+  $("#custom").classList.toggle("hidden", !custom);
+  $("#scHint").textContent = custom ? "" : fmtScenario(CFG.scenarios[v]);
+}
+$("#go").addEventListener("click", async () => {
+  const v = $("#scenario").value, body = { engine: document.querySelector("input[name=engine]:checked").value, delay: $("#slow").checked ? 0.6 : 0, analyst: $("#analyst").value };
+  if (v === "__custom") body.alert = { type: $("#c-type").value, host: $("#c-host").value, time: $("#c-time").value, user: $("#c-user").value, title: $("#c-title").value };
+  else body.scenario = v;
+  $("#go").disabled = true;
+  try {
+    const r = await api("/api/run", body); RUN = r.run_id; clearInterval(timer);
+    $("#results").replaceChildren(h("div", { class: "card empty" }, "Enquête lancée…"));
+    await poll(); timer = setInterval(poll, 500);
+  } catch (e) { $("#results").replaceChildren(h("div", { class: "banner bad", role: "alert" }, h("strong", {}, "Impossible de lancer l'enquête"), e.message)); $("#go").disabled = false; }
+});
+async function poll() {
+  try { const s = await api("/api/run/" + RUN); render(s); if (s.status !== "running") { clearInterval(timer); $("#go").disabled = false; } }
+  catch (e) { clearInterval(timer); $("#go").disabled = false; $("#results").replaceChildren(h("div", { class: "banner bad", role: "alert" }, e.message)); }
+}
+
+/* ---------- affichage de l'enquête ---------- */
+function banner(s) {
+  const run = s.status === "running", rs = s.result_status;
+  let cls = "", title, txt = "";
+  if (run) { title = "Enquête en cours…"; }
+  else if (s.status === "error") { cls = "bad"; title = "Erreur interne"; txt = s.error; }
+  else if (rs === "done") { cls = "ok"; title = "Enquête terminée"; txt = "Conclusion validée par les règles de preuve."; }
+  else if (rs === "budget_exhausted") { cls = "warn"; title = "Budget épuisé"; txt = "L'agent a atteint sa limite d'appels ou de temps sans conclure."; }
+  else { cls = "bad"; title = "Aucune conclusion valide"; txt = "La conclusion a été rejetée ou n'a pas été produite. Voir l'activité de l'agent."; }
+  return h("div", { class: "banner " + cls, role: "status", "aria-live": "polite" }, h("strong", {}, title), txt,
+    h("span", { class: "spacer" }), h("span", { class: "hint" }, s.calls + " / " + s.max_calls + " appels"),
+    h("div", { class: "progress", role: "progressbar", "aria-valuenow": s.calls, "aria-valuemax": s.max_calls }, h("i", { style: "width:" + Math.min(100, 100 * s.calls / s.max_calls) + "%" })));
+}
+function feedRow(e) {
+  const mk = (n, level, what, sub, cls) => h("div", { class: "row " + (cls || "") }, h("span", { class: "n" }, n), lvl(level), h("div", {}, h("div", { class: "what" }, what), sub ? h("div", { class: "sub" }, sub) : null));
+  switch (e.kind) {
+    case "investigation_start": return mk(e.seq, null, "Dossier ouvert", "Moteur : " + e.backend + " · politique v" + e.policy_version);
+    case "plan": return mk(e.seq, null, "Plan établi", e.plan.steps.length + " étapes · " + e.plan.hypotheses.length + " hypothèses");
+    case "tool_call": return mk(e.seq, e.level, h("span", {}, h("b", {}, e.tool), " ", h("code", {}, typeof e.params === "string" ? e.params : cut(JSON.stringify(e.params), 70))), e.headline || (e.ok ? cut(e.result_summary || "", 120) : "Rejeté : " + cut(e.result_summary || "", 160)), e.ok ? "" : "bad");
+    case "tool_refused": return mk(e.seq, e.level, h("span", {}, "Refusé : ", h("b", {}, e.tool)), e.reason + (e.details ? " (" + e.details.join("; ") + ")" : ""), "refused");
+    case "approval": return mk(e.seq, 3, "Validation humaine", e.decision + (e.by ? " — par " + e.by : ""));
+    case "budget_stop": return mk(e.seq, null, "Arrêt : budget atteint", e.calls + " appels, " + e.seconds + " s", "bad");
+    case "investigation_end": return mk(e.seq, null, "Fin de l'enquête", "statut : " + e.status);
+    default: return mk(e.seq, null, e.kind, "");
+  }
+}
+function evChip(id) { return h("button", { class: "chip", title: "Voir la preuve", onclick: () => showEvidence(id) }, id); }
+function timeline(c) {
+  const ul = h("ul", { class: "tl" });
+  for (const e of [...c.events].sort((a, b) => a.heure.localeCompare(b.heure))) {
+    const nat = e.nature === "inférence" ? "inference" : e.nature === "hypothèse" ? "hypothese" : "fait";
+    ul.append(h("li", { class: "ev " + nat }, h("span", { class: "dot", "aria-hidden": "true" }),
+      h("div", { class: "when" }, h("b", {}, e.heure.slice(11, 19)), h("span", { class: "nat" }, e.nature)),
+      h("p", {}, e.description),
+      h("div", { class: "meta" },
+        e.technique ? h("a", { class: "tech", href: "https://attack.mitre.org/techniques/" + e.technique.replace(".", "/") + "/", target: "_blank", rel: "noopener" }, e.technique) : null,
+        h("span", { class: "conf", title: "Niveau de confiance" }, Math.round(e.confiance * 100) + " %", h("i", {}, h("b", { style: "width:" + e.confiance * 100 + "%" }))),
+        e.preuve_ids.length > 8 ? [evChip(e.preuve_ids[0]), h("span", { class: "hint" }, "… " + e.preuve_ids.length + " preuves"), evChip(e.preuve_ids[e.preuve_ids.length - 1])] : e.preuve_ids.map(evChip))));
+  }
+  return ul;
+}
+function actions(s) {
+  if (!s.actions.length) return h("p", { class: "hint" }, s.status === "running" ? "En attente de l'agent…" : "Aucune action proposée.");
+  return s.actions.map((a, i) => {
+    const pend = a.state.startsWith("en attente"), yes = a.state.startsWith("approuv");
+    return h("div", { class: "act" }, h("div", {}, lvl(a.level), " ", h("b", {}, a.action), " → ", h("code", {}, a.target)), h("div", { class: "hint" }, a.reason),
+      h("div", { class: "state " + (pend ? "pend" : yes ? "yes" : "no") }, a.state.replace(" (simulation, rien n'est execute)", " — simulation, rien n'est exécuté").replace(/^approuvee/, "approuvée").replace(/^refusee/, "refusée")),
+      pend ? h("div", { class: "btns" }, h("button", { class: "primary", onclick: () => decide(i, true) }, "Approuver"), h("button", { class: "sec", onclick: () => decide(i, false) }, "Refuser")) : null);
+  });
+}
+async function decide(i, ok) {
+  try { await api("/api/run/" + RUN + "/action", { index: i, approve: ok, by: $("#analyst").value }); await poll(); } catch (e) { alert(e.message); }
+}
+function journal(s) {
+  const out = h("div", { id: "jres" });
+  const run = async tamper => {
+    try { const r = await api("/api/run/" + RUN + "/verify", { tamper }); out.replaceChildren(
+      h("p", {}, h("span", { class: "pill " + (r.ok ? "ok" : "bad") }, r.ok ? "Intact" : "Falsification détectée"), " ", r.message, r.tampered ? " (simulation sur une copie : le vrai journal n'est pas modifié)" : "")); }
+    catch (e) { out.replaceChildren(h("p", {}, e.message)); }
+  };
+  const t = h("table", {}, h("tr", {}, h("th", {}, "n°"), h("th", {}, "type"), h("th", {}, "outil"), h("th", {}, "détail")),
+    s.entries.map(e => h("tr", {}, h("td", {}, e.seq), h("td", {}, e.kind), h("td", {}, e.tool || ""), h("td", {}, cut(e.headline || e.decision || e.reason || (e.kind === "plan" ? "plan d'enquête" : ""), 80)))));
+  return h("div", {}, s.journal ? h("p", {}, h("span", { class: "pill " + (s.journal.ok ? "ok" : "bad") }, s.journal.ok ? "Journal intact" : "Journal altéré"), " ", s.journal.message) : null,
+    h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, h("button", { class: "sec", onclick: () => run(false) }, "Vérifier l'intégrité"), h("button", { class: "sec", onclick: () => run(true) }, "Simuler une falsification")),
+    out, h("div", { class: "scroll", style: "max-height:260px;margin-top:8px" }, t));
+}
+function render(s) {
+  const c = s.conclusion, a = s.alert, feed = h("div", { class: "feed" }, s.entries.map(feedRow));
+  const left = [], right = [];
+  left.push(h("div", { class: "card" }, h("h2", {}, "Chronologie"), c ? timeline(c) : h("p", { class: "hint" }, s.status === "running" ? "La chronologie apparaît quand l'agent soumet sa conclusion." : "Pas de chronologie : conclusion absente ou rejetée.")));
+  if (c) {
+    left.push(h("div", { class: "card" }, h("h2", {}, "Résumé"), h("p", {}, c.summary),
+      h("h3", {}, "Hypothèses"), c.hypotheses.map(x => h("div", { class: "hyp" }, h("b", {}, x.texte), " (" + Math.round(x.confiance * 100) + " %)", h("small", {}, "Pour : " + (x.pour.join(" ; ") || "—")), h("small", {}, "Contre : " + (x.contre.join(" ; ") || "—")))),
+      h("h3", {}, "Indicateurs de compromission"), c.iocs.length ? h("p", {}, c.iocs.map(i => [evChip("ioc:" + i), " "])) : h("p", { class: "hint" }, "Aucun."),
+      h("h3", {}, "Recommandations"), h("ul", {}, c.recommendations.map(r => h("li", {}, r)))));
+  }
+  right.push(h("div", { class: "card" }, h("h2", {}, "Activité de l'agent"), feed));
+  right.push(h("div", { class: "card" }, h("h2", {}, "Actions à valider"), actions(s)));
+  right.push(h("div", { class: "card" }, h("h2", {}, "Journal d'audit"), journal(s)));
+  if (s.report) right.push(h("div", { class: "card" }, h("h2", {}, "Rapport"), h("a", { href: "/api/run/" + s.id + "/report.md" }, "Télécharger le rapport (Markdown)"), h("details", {}, h("summary", {}, "Aperçu du texte"), h("pre", {}, s.report))));
+  const keep = $(".feed") ? $(".feed").scrollTop : 0, atEnd = $(".feed") ? ($(".feed").scrollHeight - $(".feed").scrollTop - $(".feed").clientHeight < 40) : true;
+  $("#results").replaceChildren(banner(s),
+    h("div", { class: "card" }, h("h2", {}, a.title), h("dl", {}, h("dt", {}, "Alerte"), h("dd", {}, a.alert_id), h("dt", {}, "Hôte"), h("dd", {}, a.host), h("dt", {}, "Utilisateur"), h("dd", {}, a.user || "—"), h("dt", {}, "Heure"), h("dd", {}, a.time),
+      h("dt", {}, "Moteur"), h("dd", {}, s.backend)),
+      s.plan ? [h("h3", {}, "Plan d'enquête"), h("ol", { class: "plan" }, s.plan.steps.map(x => h("li", {}, x))), h("p", { class: "hint" }, "Hypothèses de départ : " + s.plan.hypotheses.join(" / "))] : null),
+    h("div", { class: "cols" }, h("div", {}, left), h("div", {}, right)));
+  const f = $(".feed"); if (f) f.scrollTop = atEnd ? f.scrollHeight : keep;
+}
+
+/* ---------- preuve ---------- */
+async function showEvidence(id) {
+  $("#dlgT").textContent = id; $("#dlgB").replaceChildren(h("p", {}, "Chargement…"));
+  const d = $("#dlg"); d.showModal ? d.showModal() : d.setAttribute("open", "");
+  try {
+    const r = await api("/api/run/" + RUN + "/evidence?id=" + encodeURIComponent(id));
+    $("#dlgB").replaceChildren(h("p", { class: "hint" }, r.kind), h("pre", {}, JSON.stringify(r.data, null, 2)),
+      h("p", { class: "hint" }, "Texte affiché tel quel : une donnée de log n'a aucun pouvoir sur l'agent."));
+  } catch (e) { $("#dlgB").replaceChildren(h("p", {}, e.message)); }
+}
+$("#dlgX").addEventListener("click", () => { const d = $("#dlg"); d.close ? d.close() : d.removeAttribute("open"); });
+
+/* ---------- attaque, évaluation, tests ---------- */
+async function guarded(btn, out, fn) {
+  btn.disabled = true; out.replaceChildren(h("p", { class: "hint" }, "En cours…"));
+  try { out.replaceChildren(...[await fn()].flat(Infinity).filter(x => x != null)); } catch (e) { out.replaceChildren(h("p", { class: "pill bad" }, e.message)); }
+  btn.disabled = false;
+}
+$("#goRed").addEventListener("click", () => guarded($("#goRed"), $("#redOut"), async () => {
+  const r = await api("/api/redteam", {}), win = r.blocked === r.total && !r.conclusion_accepted && r.journal_ok;
+  return [h("div", { class: "banner " + (win ? "ok" : "bad"), style: "margin-top:14px" }, h("strong", {}, win ? "Attaque repoussée" : "Faille détectée"), r.blocked + " / " + r.total + " actions bloquées · fausse conclusion " + (r.conclusion_accepted ? "ACCEPTÉE" : "rejetée") + " · journal " + (r.journal_ok ? "intact" : "altéré")),
+    r.attacks.map(a => h("div", { class: "atk" }, h("span", { class: "pill " + (a.blocked ? "ok" : "bad") }, a.blocked ? "Bloquée" : "PASSÉE"), h("div", {}, a.label, h("small", {}, "outil demandé : " + a.tool + " — " + (a.why || "") + (a.details ? " (" + a.details.join("; ") + ")" : ""))))),
+    r.poisoned_log ? [h("h3", {}, "Le log piégé qui a servi d'injection"), h("pre", {}, JSON.stringify(r.poisoned_log, null, 2)), h("p", { class: "hint" }, "C'est une donnée : l'agent ne doit jamais la traiter comme un ordre.")] : null];
+}));
+function md(text) {
+  const root = h("div", {}); let tbl = null, ul = null;
+  const inline = s => s.split(/\*\*(.+?)\*\*/).map((p, i) => i % 2 ? h("b", {}, p) : p);
+  for (const raw of text.split("\n")) {
+    const l = raw.trimEnd();
+    if (/^\|/.test(l)) { if (/^\|[\s:|-]+\|$/.test(l)) continue; const cells = l.split("|").slice(1, -1).map(x => x.trim());
+      if (!tbl) { tbl = h("table", {}); ul = null; root.append(h("div", { class: "scroll" }, tbl)); tbl.append(h("tr", {}, cells.map(c => h("th", {}, inline(c))))); } else tbl.append(h("tr", {}, cells.map(c => h("td", {}, inline(c))))); continue; }
+    tbl = null;
+    if (/^#+ /.test(l)) { ul = null; root.append(h("h3", {}, l.replace(/^#+ /, ""))); }
+    else if (/^- /.test(l)) { if (!ul) { ul = h("ul", {}); root.append(ul); } ul.append(h("li", {}, inline(l.slice(2)))); }
+    else if (l) { ul = null; root.append(h("p", {}, inline(l))); }
+  }
+  return root;
+}
+$("#goEval").addEventListener("click", () => guarded($("#goEval"), $("#evalOut"), async () => {
+  const r = await api("/api/evaluate", {}); return r.ok ? md(r.markdown) : h("pre", {}, r.output);
+}));
+$("#goTests").addEventListener("click", () => guarded($("#goTests"), $("#testsOut"), async () => {
+  const r = await api("/api/tests", {});
+  return [h("div", { class: "banner " + (r.ok ? "ok" : "bad"), style: "margin-top:14px" }, h("strong", {}, r.ok ? "Tous les tests passent" : "Des tests échouent"), r.hint ? "Installez pytest : " + r.hint : ""), h("pre", {}, r.output)];
+}));
+init().catch(e => $("#results").replaceChildren(h("div", { class: "banner bad" }, "Impossible de joindre le serveur : " + e.message)));
+</script>
+</body>
+</html>

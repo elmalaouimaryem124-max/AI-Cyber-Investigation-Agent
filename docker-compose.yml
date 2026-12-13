@@ -1,0 +1,10 @@
+# OPTIONNEL : labo Elasticsearch pour remplacer le magasin de logs local (data/logs.jsonl).
+# Laboratoire uniquement : securite desactivee. Non teste dans cet environnement (Docker indisponible).
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports: ["9200:9200"]

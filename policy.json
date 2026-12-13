@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "comment": "Niveaux d'autonomie : N0 lecture simple, N1 lecture sensible, N2 ecriture reversible, N3 remediation, N4 interdit. Validation humaine obligatoire a partir de approval_min_level.",
+  "levels": {
+    "search_logs": 0, "lookup_ioc": 0, "map_attack": 0, "search_knowledge": 0, "submit_conclusion": 0,
+    "query_threat_intel": 1,
+    "propose_action": 3,
+    "delete_file": 4
+  },
+  "quotas": {"query_threat_intel": 10, "propose_action": 3, "default": 30},
+  "approval_min_level": 2,
+  "budget": {"max_calls": 30, "max_seconds": 600}
+}

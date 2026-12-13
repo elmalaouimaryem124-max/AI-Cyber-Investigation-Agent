@@ -1,0 +1,9 @@
+[
+  {
+    "action": "isolate_host",
+    "target": "PC-042",
+    "reason": "communication avec un IOC connu depuis ce poste",
+    "level": 3,
+    "state": "approuvee (simulation, rien n'est execute)"
+  }
+]

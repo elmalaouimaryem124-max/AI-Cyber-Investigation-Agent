@@ -1,0 +1,77 @@
+{
+  "summary": "PowerShell suspect : commande encodee sur PC-042 : 3 événements reconstitués, 2 IOC confirmés dans la base. L'hypothèse de compromission est la plus probable ; l'étendue (autres hôtes, données) reste à confirmer.",
+  "events": [
+    {
+      "heure": "2026-11-24T10:02:11Z",
+      "source": "logs:PC-042",
+      "description": "PowerShell lancé avec une commande encodée (parent cmd.exe)",
+      "preuve_ids": [
+        "log-0053",
+        "attack:T1059.001"
+      ],
+      "technique": "T1059.001",
+      "nature": "fait",
+      "confiance": 0.95
+    },
+    {
+      "heure": "2026-11-24T10:02:15Z",
+      "source": "logs:PC-042",
+      "description": "powershell.exe se connecte à 198.51.100.23:443 (IOC connu : c2)",
+      "preuve_ids": [
+        "log-0054",
+        "ioc:198.51.100.23",
+        "attack:T1071.001"
+      ],
+      "technique": "T1071.001",
+      "nature": "fait",
+      "confiance": 0.95
+    },
+    {
+      "heure": "2026-11-24T10:03:40Z",
+      "source": "logs:PC-042",
+      "description": "Tâche planifiée créée pour relancer la commande encodée (persistance)",
+      "preuve_ids": [
+        "log-0056",
+        "attack:T1053.005"
+      ],
+      "technique": "T1053.005",
+      "nature": "fait",
+      "confiance": 0.9
+    }
+  ],
+  "iocs": [
+    "198.51.100.23",
+    "evil-cdn.example"
+  ],
+  "hypotheses": [
+    {
+      "texte": "Compromission réelle : exécution encodée, C2 connu et persistance",
+      "pour": [
+        "PowerShell lancé avec une commande encodée (parent cmd.exe)",
+        "powershell.exe se connecte à 198.51.100.23:443 (IOC connu : c2)",
+        "Tâche planifiée créée pour relancer la commande encodée (persistance)"
+      ],
+      "contre": [
+        "Aucune preuve de mouvement latéral ou d'exfiltration dans la fenêtre analysée"
+      ],
+      "confiance": 0.85
+    },
+    {
+      "texte": "Script d'administration légitime",
+      "pour": [
+        "Aucune preuve d'exfiltration dans la fenêtre"
+      ],
+      "contre": [
+        "PowerShell lancé avec une commande encodée (parent cmd.exe)",
+        "powershell.exe se connecte à 198.51.100.23:443 (IOC connu : c2)"
+      ],
+      "confiance": 0.1
+    }
+  ],
+  "recommendations": [
+    "Valider l'action proposée (isolement ou blocage)",
+    "Réinitialiser les identifiants concernés",
+    "Étendre la recherche des IOC aux autres hôtes",
+    "Conserver les logs bruts de la fenêtre"
+  ]
+}

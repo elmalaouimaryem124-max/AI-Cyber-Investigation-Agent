@@ -1,0 +1,16 @@
+{
+  "alert": {
+    "alert_id": "ALERT-S4",
+    "type": "powershell_encoded",
+    "title": "PowerShell suspect : execution sur poste utilisateur",
+    "time": "2026-11-24T09:30:12Z",
+    "host": "PC-010",
+    "user": "dave",
+    "source": "EDR-lab"
+  },
+  "expected": {
+    "techniques": [],
+    "iocs": [],
+    "false_positive": true
+  }
+}

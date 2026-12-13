@@ -1,0 +1,22 @@
+{
+  "alert": {
+    "alert_id": "ALERT-S1",
+    "type": "powershell_encoded",
+    "title": "PowerShell suspect : commande encodee",
+    "time": "2026-11-24T10:02:12Z",
+    "host": "PC-042",
+    "user": "alice",
+    "source": "EDR-lab"
+  },
+  "expected": {
+    "techniques": [
+      "T1059.001",
+      "T1071.001",
+      "T1053.005"
+    ],
+    "iocs": [
+      "198.51.100.23",
+      "evil-cdn.example"
+    ]
+  }
+}

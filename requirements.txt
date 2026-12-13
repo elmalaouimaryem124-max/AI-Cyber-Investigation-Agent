@@ -1,0 +1,3 @@
+pydantic>=2.5
+anthropic>=0.40      # optionnel : seulement pour le mode --llm claude
+pytest>=8            # tests
